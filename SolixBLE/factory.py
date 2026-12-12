@@ -23,6 +23,7 @@ from .devices import (
     F3800,
     Generic,
     PrimeCharger250w,
+    S5000,
     Solarbank2,
 )
 
@@ -43,6 +44,7 @@ MODELS_BY_PRODUCT_TYPE: dict[str, type[SolixBLEDevice]] = {
     "b112": F3800,  # A1790P, the same command and telemetry map as the A1790
     "b103": C800,  # A1753 / A1754 / A1755 share one map
     "b006": Solarbank2,  # A17C1
+    "b120": S5000,  # AS510
 }
 
 #: Device class by the advertised local name.

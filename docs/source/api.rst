@@ -27,6 +27,7 @@ the list of properties for that class.
    prime_charger_250w
    prime_maggo_3in1
    prime_power_bank_20k
+   s5000
    generic
    enums
    helpers

@@ -75,6 +75,44 @@ Polled status updates   ✅        ❌          ✅        ✅        ❌       
 ======================= ======== ========== ========= ========= ========= ============ ====== ======
 
 
+S5000 (AS510) support
+---------------------
+
+The S5000 broadcasts full status over BLE. No configuration write commands
+have been identified for this model yet; all properties below are read-only.
+See :doc:`s5000 <s5000>` for details.
+
+=================================  ============ 
+Parameter                          S5000 (AS510)
+=================================  ============ 
+Charging status                    ✅
+Time remaining                     ❌
+Battery percentage                 ✅
+Battery health                     ✅
+Temperature                        ✅
+Total Power In                     ✅
+Total Power Out                    ✅
+AC Power in                        ✅
+AC Power out                       ✅
+AC on/off control                  ❌
+DC Power in                        ✅
+DC Power out                       ✅
+USB Power out                      ✅
+Display on/off control             ❌
+Firmware version                   ❌
+Serial number                      ✅
+Backup battery SOC                 ✅
+Max/Min SOC limits                 ✅
+Generator start/stop SOC           ✅
+Country code                       ✅
+WiFi signal                        ✅
+MTU                                ✅
+AC frequency                       ✅
+AC input limit                     ✅
+Silent charging power              ✅
+=================================  ============ 
+
+
 Solar system support
 --------------------
 
