@@ -4,8 +4,35 @@
 
 """
 
+from ..constructs import ParameterDict, Parameters
+from ..const import TELEMETRY_PATTERN_A
 from ..device import SolixBLEDevice
 from ..states import ChargingStatus, PortStatus
+
+import logging
+
+_LOGGER = logging.getLogger(__name__)
+
+# ── Command opcodes (same ZX family as F2600/F3800) ─────────────────────
+CMD_AC_OUTPUT = "404a"
+CMD_DC_OUTPUT = "404b"
+CMD_DISPLAY_ON_OFF = "4052"
+CMD_GET_STATUS = "4040"
+CMD_RESPONSE_GET_STATUS = "c840"
+
+PARAMETERS_ON = {
+    "a1": {"value": "21"},
+    "a2": {"type": 1, "value": 1},
+}
+
+PARAMETERS_OFF = {
+    "a1": {"value": "21"},
+    "a2": {"type": 1, "value": 0},
+}
+
+PARAMETERS_GET_STATUS = {
+    "a1": {"value": "21"},
+}
 
 
 class S5000(SolixBLEDevice):
@@ -17,8 +44,8 @@ class S5000(SolixBLEDevice):
 
     The S5000 uses ECDH-encrypted telemetry on command ``4421``, pushing a full
     status block approximately every 3 seconds without requiring a subscribe
-    command. No configuration write commands have been identified for this
-    model yet; all properties below are read-only and confirmed on real hardware.
+    command. Write commands use the same ZX-family opcodes as the F2600/F3800
+    series (AC output, DC output, display toggle, status request).
     """
 
     #: The S5000 pushes telemetry on command 4421 (msgtype 0x421).
@@ -386,3 +413,72 @@ class S5000(SolixBLEDevice):
         :returns: Stop SOC percentage or default int value.
         """
         return self._parse_int("c7", begin=3, end=4)
+
+    # ── Write commands ─────────────────────────────────────────────────────
+
+    async def turn_ac_on(self) -> None:
+        """Turn the AC output on.
+
+        :raises ConnectionError: If not connected to device.
+        :raises BleakError: If command transmission fails.
+        """
+        await self._send_command(cmd=CMD_AC_OUTPUT, parameters=PARAMETERS_ON)
+
+    async def turn_ac_off(self) -> None:
+        """Turn the AC output off.
+
+        :raises ConnectionError: If not connected to device.
+        :raises BleakError: If command transmission fails.
+        """
+        await self._send_command(cmd=CMD_AC_OUTPUT, parameters=PARAMETERS_OFF)
+
+    async def turn_dc_on(self) -> None:
+        """Turn the DC output on.
+
+        :raises ConnectionError: If not connected to device.
+        :raises BleakError: If command transmission fails.
+        """
+        await self._send_command(cmd=CMD_DC_OUTPUT, parameters=PARAMETERS_ON)
+
+    async def turn_dc_off(self) -> None:
+        """Turn the DC output off.
+
+        :raises ConnectionError: If not connected to device.
+        :raises BleakError: If command transmission fails.
+        """
+        await self._send_command(cmd=CMD_DC_OUTPUT, parameters=PARAMETERS_OFF)
+
+    async def turn_display_on(self) -> None:
+        """Turn the display on.
+
+        :raises ConnectionError: If not connected to device.
+        :raises BleakError: If command transmission fails.
+        """
+        await self._send_command(cmd=CMD_DISPLAY_ON_OFF, parameters=PARAMETERS_ON)
+
+    async def turn_display_off(self) -> None:
+        """Turn the display off.
+
+        :raises ConnectionError: If not connected to device.
+        :raises BleakError: If command transmission fails.
+        """
+        await self._send_command(cmd=CMD_DISPLAY_ON_OFF, parameters=PARAMETERS_OFF)
+
+    async def get_status_update(self) -> ParameterDict:
+        """Request and retrieve a status update from the device.
+
+        :raises ConnectionError: If not connected to device.
+        :raises TimeoutError: If no response from device.
+        :raises BleakError: If command transmission fails.
+        :returns: Dictionary containing telemetry parameters.
+        """
+        await self._send_command(cmd=CMD_GET_STATUS, parameters=PARAMETERS_GET_STATUS)
+        payload = await self._listen_for_packet(
+            bytes.fromhex(TELEMETRY_PATTERN_A), bytes.fromhex(CMD_RESPONSE_GET_STATUS),
+        )
+        if not payload:
+            raise TimeoutError("Timed out waiting for status response!")
+
+        parameters = Parameters.parse(payload)
+        _LOGGER.debug(f"Status response parameters: {parameters}")
+        return parameters
